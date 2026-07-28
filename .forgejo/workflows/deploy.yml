@@ -1,0 +1,54 @@
+name: Deploy Docs (Forgejo-first) — DISABLED
+
+# Forgejo-first docs deploy for LangeVC public documentation.
+#
+# STATUS: DISABLED until the LVC-DOCS-G0 gate passes. This file is a scaffold.
+#   - There is no `push` trigger, so it never runs automatically.
+#   - The job is additionally gated behind the repository variable
+#     LVC_DOCS_DEPLOY_ENABLED. Until an operator sets it to 'true' (only after
+#     LVC-DOCS-G0), a manual dispatch is a deliberate no-op.
+#
+# When enabled it builds the MkDocs site on the self-hosted runner (same host as
+# Caddy) and publishes it atomically to the Caddy-served /srv/docs/langevc/site
+# via a scoped bind-mount (runner valid_volumes: /srv/docs), then drops a marker
+# for docs-purge.path to purge the Cloudflare cache. GitHub never runs this file
+# (it only reads .github/); the server_url guard is belt-and-suspenders.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ vars.LVC_DOCS_DEPLOY_ENABLED == 'true' && github.server_url != 'https://github.com' }}
+    runs-on: ubuntu-latest
+    container:
+      image: catthehacker/ubuntu:act-latest
+      volumes:
+        - /srv/docs/langevc:/publish
+        # Marker drop-point: docs-purge.path reacts to it instantly.
+        - /srv/docs/.purge-queue:/purge-queue
+    steps:
+      - uses: https://github.com/actions/checkout@v4
+      - uses: https://github.com/actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install MkDocs
+        run: pip install --quiet mkdocs mkdocs-material
+      - name: Build site
+        run: mkdocs build --clean --site-dir ./_site
+      - name: Publish to /srv/docs (atomic swap)
+        run: |
+          set -euo pipefail
+          rm -rf /publish/site.new /publish/site.old
+          cp -a ./_site /publish/site.new
+          if [ -d /publish/site ]; then mv /publish/site /publish/site.old; fi
+          mv /publish/site.new /publish/site
+          rm -rf /publish/site.old
+          echo "Published $(find /publish/site -type f | wc -l) files to /srv/docs/langevc/site."
+      - name: Request Cloudflare cache purge
+        run: |
+          # Cloudflare overrides origin Cache-Control (edge TTL), so without this
+          # the deploy stays invisible. Dropping a marker lets the host purge it via
+          # docs-purge.path — no Cloudflare token is needed inside CI.
+          touch /purge-queue/docs.langevc.com
+          echo "Queued cache purge for docs.langevc.com."

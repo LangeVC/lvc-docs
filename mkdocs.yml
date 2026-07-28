@@ -1,0 +1,70 @@
+site_name: "LangeVC"
+site_description: LangeVC organization documentation
+site_author: langevc.com
+site_url: https://docs.langevc.com
+repo_url: https://git.langevc.com/langevc/lvc-docs
+repo_name: langevc/lvc-docs
+edit_uri: edit/main/docs/
+
+# Placeholder branding: the header currently shows the "LangeVC" site name as text.
+# A dedicated brand pass (logo per scheme + finalized palette) is a separate step.
+
+theme:
+  name: material
+  favicon: assets/favicon.svg
+  palette:
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - content.code.copy
+    - content.code.annotate
+    - search.suggest
+    - search.highlight
+
+extra_css:
+  - assets/brand-colors.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.tabbed:
+      alternate_style: true
+  - tables
+  - toc:
+      permalink: true
+
+# Scaffold only — the documentation content is authored in a separate step.
+nav:
+  - Home: index.md
+
+plugins:
+  - search

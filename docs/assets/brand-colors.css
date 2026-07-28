@@ -1,0 +1,23 @@
+/*
+ * LangeVC docs — PLACEHOLDER brand colors.
+ *
+ * These are neutral placeholder values so the scaffold renders cleanly in both
+ * light and dark schemes. They are NOT the final LangeVC brand palette; a
+ * dedicated brand pass (logo per scheme + finalized colors) is a separate step.
+ *
+ * Note: in Material for MkDocs, --md-primary-fg-color is the HEADER BACKGROUND,
+ * not an abstract "brand color". Set it to the intended header fill.
+ */
+
+:root {
+  --md-primary-fg-color: #1f2733;          /* header background (placeholder slate) */
+  --md-primary-fg-color--light: #2b3543;
+  --md-primary-fg-color--dark: #151b24;
+  --md-accent-fg-color: #4c7ef3;           /* links / interactive accents (placeholder) */
+}
+
+/* Dark scheme (slate) */
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #151b24;
+  --md-accent-fg-color: #6b93f6;
+}
